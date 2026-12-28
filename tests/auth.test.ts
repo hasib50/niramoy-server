@@ -15,7 +15,7 @@ const { migrate } = await import("drizzle-orm/node-postgres/migrator");
 
 beforeAll(async () => {
   await migrate(db, { migrationsFolder: "drizzle" });
-  await db.execute(sql`truncate audit_logs, users, branches cascade`);
+  await db.execute(sql`truncate audit_logs, notifications, appointments, schedules, doctors, users, branches cascade`);
 });
 afterAll(() => pool.end());
 
