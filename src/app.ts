@@ -6,12 +6,13 @@ import { need } from "./env.js";
 import { HttpError } from "./http.js";
 import { router } from "./modules/users.js";
 import { router as booking } from "./modules/appointments.js";
+import { router as queue } from "./modules/queue.js";
 
 export const app = express();
 app.set("trust proxy", 1);
 app.use(helmet(), cors({ origin: need("CLIENT_URL") }), express.json({ limit: "100kb" }));
 app.get("/health", (req, res) => { res.json({ ok: true }); });
-app.use("/api", router, booking);
+app.use("/api", router, booking, queue);
 app.use((req, res) => { res.status(404).json({ message: "Not found" }); });
 
 const onError: ErrorRequestHandler = (err, req, res, next) => {
