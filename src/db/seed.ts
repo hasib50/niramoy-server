@@ -13,9 +13,9 @@ for (const [i, r] of role.enumValues.entries()) {
 }
 const [doctor] = await db.select().from(users).where(eq(users.email, "doctor@niramoy.test"));
 await db.insert(doctors).values({ userId: doctor.id, specialty: "Medicine", fee: 800 }).onConflictDoNothing();
-for (let day = 1; day <= 7; day++) {
+for (let day = 0; day <= 7; day++) {
   const date = new Date(Date.now() + day * 86_400_000).toISOString().slice(0, 10);
-  await db.insert(schedules).values({ doctorId: doctor.id, branchId: branch.id, startsAt: new Date(`${date}T17:00:00+06:00`), slotMinutes: 10, capacity: 20 }).onConflictDoNothing();
+  await db.insert(schedules).values({ doctorId: doctor.id, branchId: branch.id, startsAt: new Date(`${date}T${day ? "17" : "23"}:00:00+06:00`), slotMinutes: 10, capacity: 20 }).onConflictDoNothing();
 }
 console.log("Seeded branches, one user per role and a week of schedules");
 await pool.end();
