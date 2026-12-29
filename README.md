@@ -12,3 +12,9 @@ Appointment, live queue and lab report system for a multi-branch diagnostic cent
 
 ## Demo accounts (after seeding)
 `patient@`, `receptionist@`, `doctor@`, `labtech@`, `reviewer@`, `admin@niramoy.test`. The password is your `SEED_PASSWORD`.
+
+## Links
+- Live app: https://niramoy-client-blush.vercel.app
+- API: https://niramoy-server.onrender.com
+- [API documentation](docs/API.md) and [OpenAPI file](docs/openapi.json)
+- [Database ERD](docs/ERD.md)

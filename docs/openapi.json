@@ -1,0 +1,645 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Niramoy API",
+  "version": "1.0.0"
+ },
+ "servers": [
+  {
+   "url": "https://niramoy-server.onrender.com/api"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT"
+   }
+  }
+ },
+ "paths": {
+  "/auth/register": {
+   "post": {
+    "summary": "Create a patient account",
+    "description": "Access: Public",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "summary": "Log in, returns a JWT",
+    "description": "Access: Public",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/me": {
+   "get": {
+    "summary": "Current user",
+    "description": "Access: Logged in",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/admin/users": {
+   "post": {
+    "summary": "Create a user with any role",
+    "description": "Access: ADMIN",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string"
+         },
+         "branchId": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/admin/audit-logs": {
+   "get": {
+    "summary": "Latest 100 audit records",
+    "description": "Access: ADMIN",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/doctors": {
+   "get": {
+    "summary": "List active doctors",
+    "description": "Access: Public",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    }
+   }
+  },
+  "/schedules": {
+   "get": {
+    "summary": "Upcoming schedules with free serials",
+    "description": "Access: Public",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "doctorId",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ]
+   },
+   "post": {
+    "summary": "Create a schedule",
+    "description": "Access: ADMIN, RECEPTIONIST",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "doctorId": {
+          "type": "string"
+         },
+         "branchId": {
+          "type": "string"
+         },
+         "startsAt": {
+          "type": "string"
+         },
+         "slotMinutes": {
+          "type": "integer"
+         },
+         "capacity": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/schedules/{id}/cancel": {
+   "post": {
+    "summary": "Doctor unavailable: cancel booked serials and notify",
+    "description": "Access: ADMIN, RECEPTIONIST, DOCTOR (own)",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/appointments": {
+   "post": {
+    "summary": "Book a serial (409 if taken)",
+    "description": "Access: PATIENT, RECEPTIONIST",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "scheduleId": {
+          "type": "string"
+         },
+         "serial": {
+          "type": "integer"
+         },
+         "patientId": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/appointments/mine": {
+   "get": {
+    "summary": "My serials",
+    "description": "Access: PATIENT",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/appointments/{id}/cancel": {
+   "post": {
+    "summary": "Cancel a booked serial",
+    "description": "Access: PATIENT (own), RECEPTIONIST, ADMIN",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/appointments/{id}/check-in": {
+   "post": {
+    "summary": "Mark patient present (same day)",
+    "description": "Access: RECEPTIONIST",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/appointments/{id}/no-show": {
+   "post": {
+    "summary": "Mark patient absent (same day)",
+    "description": "Access: RECEPTIONIST",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/queue/today": {
+   "get": {
+    "summary": "Today's schedules",
+    "description": "Access: RECEPTIONIST, DOCTOR, ADMIN",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/queue/{scheduleId}": {
+   "get": {
+    "summary": "Queue state, serial numbers only",
+    "description": "Access: Public",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "scheduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ]
+   }
+  },
+  "/queue/{scheduleId}/board": {
+   "get": {
+    "summary": "Queue with patient names",
+    "description": "Access: RECEPTIONIST, DOCTOR (own), ADMIN",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "parameters": [
+     {
+      "name": "scheduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/queue/{scheduleId}/next": {
+   "post": {
+    "summary": "Call next patient; send the serial you see",
+    "description": "Access: RECEPTIONIST, DOCTOR (own)",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "scheduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/notifications": {
+   "get": {
+    "summary": "My notifications",
+    "description": "Access: Logged in",
+    "responses": {
+     "200": {
+      "description": "Success (201 when something is created)"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  }
+ }
+}
